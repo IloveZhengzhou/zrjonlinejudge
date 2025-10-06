@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="content-area">
+        <h2>管理员处理</h2>
+        <div class="admin-section">
+            <h3>待发布的文章</h3>
+            {% if creation_requests %}
+                <ul class="admin-list">
+                    {% for post in creation_requests %}
+                    <li>
+                        <span><a href="{{ url_for('post', post_id=post.id) }}">{{ post.title }}</a> (作者: {{ post.author.username }})</span>
+                        <div class="admin-actions">
+                            <form action="{{ url_for('approve_creation', post_id=post.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn-approve">批准</button>
+                            </form>
+                            <form action="{{ url_for('reject_creation', post_id=post.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn-reject">拒绝</button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>没有待发布的文章。</p>
+            {% endif %}
+        </div>
+        <div class="admin-section">
+            <h3>待删除的文章</h3>
+            {% if deletion_requests %}
+                <ul class="admin-list">
+                    {% for post in deletion_requests %}
+                    <li>
+                        <span><a href="{{ url_for('post', post_id=post.id) }}">{{ post.title }}</a> (作者: {{ post.author.username }})</span>
+                        <div class="admin-actions">
+                            <form action="{{ url_for('approve_deletion', post_id=post.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn-approve">批准删除</button>
+                            </form>
+                            <form action="{{ url_for('reject_deletion', post_id=post.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn-reject">拒绝删除</button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>没有待删除的文章。</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

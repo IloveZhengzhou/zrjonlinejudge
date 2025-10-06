@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="main-content-wrapper">
+        <aside class="sidebar-nav">
+            <h3>文章目录</h3>
+            {% if posts %}
+                <ul>
+                    {% for post in posts %}
+                        <li><a href="#post-{{ post.id }}">{{ post.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>暂无文章</p>
+            {% endif %}
+        </aside>
+        <div class="post-list">
+            {% for post in posts %}
+                <article id="post-{{ post.id }}">
+                    <h2><a href="{{ url_for('post', post_id=post.id) }}">{{ post.title }}</a></h2>
+                    <p class="date">发布于 {{ post.date_posted.strftime("%Y-%m-%d") }} by {{ post.author.username }}</p>
+                    <hr> 
+                </article>
+            {% else %}
+                <p>还没有内容，快去写！</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

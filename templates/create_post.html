@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <!-- 引入本地化的 CodeMirror CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='codemirror.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='material-darker.min.css') }}">
+    <div class="content-area">
+        <h2>写新文章</h2>
+        
+        <form method="POST" action="" id="post-form">
+            {{ form.csrf_token }}
+            
+            <div class="form-group">
+                {{ form.title.label }}<br>
+                {{ form.title(size=50) }}
+            </div>
+
+            <!-- 编辑器和预览的父容器 -->
+            <div class="editor-container">
+                <div id="editor-wrapper">
+                    <!-- 移除了 required 属性，防止浏览器验证问题 -->
+                    {{ form.content(required=false) }}
+                </div>
+                <div id="preview-wrapper">
+                    <h3>实时预览</h3>
+                    <div id="live-preview"></div>
+                </div>
+            </div>
+            
+            <div class="form-group submit-button-group">
+                {{ form.submit() }}
+            </div>
+        </form>
+    </div>
+    
+    <!-- 引入本地化的 JS 库 -->
+    <script src="{{ url_for('static', filename='codemirror.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='markdown.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='marked.min.js') }}"></script>
+
+    <!-- 主控制脚本 -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const form = document.getElementById('post-form');
+        const livePreviewEl = document.getElementById('live-preview');
+        const originalTextarea = document.getElementById('content');
+
+        const editor = CodeMirror.fromTextArea(originalTextarea, {
+            theme: 'material-darker',
+            lineNumbers: true,
+            lineWrapping: true,
+            mode: 'markdown'
+        });
+
+        function updatePreview() {
+            const markdownText = editor.getValue();
+            livePreviewEl.innerHTML = window.marked.parse(
+                markdownText, 
+                { breaks: true }
+            );
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([livePreviewEl]);
+            }
+        }
+        
+        editor.on('change', updatePreview);
+        form.addEventListener('submit', () => editor.save());
+
+        updatePreview(); // 初始加载时更新一次
+
+        // --- 新增：插入代码块的功能 ---
+        editor.on("contextmenu", function(instance, event) {
+            // 阻止默认的右键菜单
+            event.preventDefault();
+            
+            // 创建我们的自定义菜单
+            const menu = document.createElement("div");
+            menu.className = "custom-context-menu";
+            menu.innerHTML = `
+                <ul>
+                    <li data-lang="python">插入 Python 代码块</li>
+                    <li data-lang="cpp">插入 C++ 代码块</li>
+                    <li data-lang="javascript">插入 JavaScript 代码块</li>
+                    <li data-lang="">插入通用代码块</li>
+                </ul>
+            `;
+            document.body.appendChild(menu);
+            
+            // 定位菜单
+            menu.style.top = `${event.pageY}px`;
+            menu.style.left = `${event.pageX}px`;
+            
+            // 点击菜单项的逻辑
+            menu.addEventListener("click", function(e) {
+                if (e.target.tagName === 'LI') {
+                    const lang = e.target.getAttribute('data-lang');
+                    const template = `\n\`\`\`${lang}\n# 在这里写你的代码\n\`\`\`\n`;
+                    instance.replaceSelection(template);
+                    instance.focus();
+                }
+                document.body.removeChild(menu);
+            });
+
+            // 点击页面其他地方，关闭菜单
+            function closeMenu() {
+                if(document.body.contains(menu)) {
+                    document.body.removeChild(menu);
+                }
+                document.removeEventListener("click", closeMenu);
+            }
+            setTimeout(() => document.addEventListener("click", closeMenu), 0);
+        });
+    });
+    </script>
+{% endblock %}

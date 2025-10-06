@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="content-area">
+        <article>
+            <h2>{{ post.title }}</h2>
+            <p class="date">发布于 {{ post.date_posted.strftime("%Y-%m-%d") }}</p>
+            <div id="post-content">
+                {{ post.content_html | safe}}
+            </div>
+        </article>
+
+        {% if current_user.is_authenticated and current_user.role == "admin" %}
+            <div class="delete-section">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == "admin" %}
+                        <!-- Admin sees a direct delete button -->
+                        <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST">
+                            <button type="submit" class="delete-button" onclick="return confirm('管理员操作：您确定要立即删除这篇文章吗？')">
+                                立即删除
+                            </button>
+                        </form>
+                    {% elif current_user.id == post.user_id and post.status == 'published' %}
+                        <!-- Author sees a request deletion button -->
+                        <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST">
+                            <button type="submit" class="request-delete-button" onclick="return confirm('您确定要申请删除这篇文章吗？')">
+                                申请删除
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endif %}
+    <div>
+    <script>
+        document.addEventListener("DOMContentLoaded", () =>{
+            // 这个脚本会自动查找所有代码块并为其添加运行环境
+            const codeBlocks = document.querySelectorAll("#post-content div.highlight pre");
+            
+            codeBlocks.forEach((preElement) =>{
+                const codeBlock = preElement.querySelector("code");
+                const codeText = codeBlock ? codeBlock.innerText : preElement.innerText;
+                
+                // Pygments 会在最外层 div.highlight 上添加语言类，如 class="highlight python"
+                const highlightDiv = preElement.closest("div.highlight");
+                if (!highlightDiv) return;
+
+                const langClass = Array.from(highlightDiv.classList).find(c => c !== "highlight");
+                if (!langClass) return; // 如果没有指定语言，就跳过
+
+                const language = langClass;
+
+                // 创建交互式UI元素
+                const container = document.createElement("div");
+                container.className = "code-runner";
+                
+                const inputArea = document.createElement("textarea");
+                inputArea.placeholder = "在此输入数据 (stdin)...";
+                inputArea.rows = 3;
+
+                const runButton = document.createElement("button");
+                runButton.innerText = `运行 ${language} 代码`;
+            
+                const statsLine = document.createElement("div");
+                statsLine.className = "run-stats";
+
+                const outputArea = document.createElement("pre");
+                outputArea.className = "output";
+                outputArea.innerText = "运行结果将显示在这里...";
+
+                // 将UI元素添加到代码块之后
+                container.append(inputArea, runButton, statsLine, outputArea);
+                highlightDiv.parentNode.insertBefore(container, highlightDiv.nextSibling);
+
+                // 绑定点击事件
+                runButton.addEventListener("click", async () =>{
+                    outputArea.innerText = "正在运行...";
+                    statsLine.innerText = "";
+                    runButton.disabled = true;
+
+                    try{
+                        const response = await fetch("{{url_for('run_code')}}", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                language: language,
+                                code: codeText,
+                                stdin: inputArea.value
+                            })
+                        });
+
+                        const result = await response.json();
+
+                        if(response.ok){
+                            outputArea.innerText = result.output;
+                            
+                            const time = result.cpuTime || "N/A";
+                            const mem = result.memory || "N/A";
+
+                            statsLine.innerText = `执行时间: ${time}s | 内存占用: ${mem} KB`;
+                            
+                        }  
+                        else{
+                            outputArea.innerText = `执行错误: ${result.error}`;
+                        }
+
+                    } catch (error) {
+                        outputArea.innerText = `请求失败: ${error}`;
+                        statsLine.innerText = "";
+                    } finally {
+                        runButton.disabled = false;
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

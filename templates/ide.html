@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='codemirror.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='material-darker.min.css') }}">
+    <div class="content-area">
+        <div class="ide-container">
+            <h2>在线编译环境</h2>
+
+            <div class="ide-controls">
+                <div class="control-group">
+                    <label for="language-select">选择语言:</label>
+                    <select id="language-select">
+                        <option value="cpp">C++ (cpp17)</option>
+                        <option value="python">Python 3</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="file-upload" class="upload-btn">上传代码文件</label>
+                    <input type="file" id="file-upload" style="display: none;">
+                </div>
+                <button id="run-button">运行代码</button>
+            </div>
+
+            <div class="ide-editor-wrapper">
+                <textarea id="code-editor"></textarea>
+            </div>
+
+            <div class="ide-io-wrapper">
+                <div class="io-box">
+                    <h4>标准输入 (Stdin)</h4>
+                    <textarea id="stdin-area" rows="5" placeholder="在此输入运行所需的数据..."></textarea>
+                </div>
+                <div class="io-box">
+                    <h4>运行输出 (Stdout/Stderr)</h4>
+                    <pre id="output-area">运行结果将显示在这里...</pre>
+                    <div id="stats-line"></div>
+                </div>
+            </div>
+        </div>  
+    </div>
+
+    <script src="{{ url_for('static', filename='codemirror.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='clike.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='python.min.js') }}"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function(){
+
+        const languageSelect = document.getElementById("language-select");
+        const runButton = document.getElementById("run-button");
+        const stdinArea = document.getElementById("stdin-area");
+        const outputArea = document.getElementById("output-area");
+        const statsLine = document.getElementById("stats-line");
+        const fileUpload = document.getElementById("file-upload");
+
+        const editor = CodeMirror.fromTextArea(document.getElementById("code-editor"), {
+            theme: "material-darker",
+            lineNumbers: true,
+            lineWrapping: true,
+            mode: "text/x-c++src" 
+        });
+        editor.setSize("100%", "50vh"); 
+
+        languageSelect.addEventListener("change", function(){
+            const lang = this.value;
+            let mode = "text/x-c++src";
+            if(lang === "python"){
+                mode = "python";
+            }
+            editor.setOption("mode", mode);
+        });
+
+        fileUpload.addEventListener("change", function(event){
+            const file = event.target.files[0];
+            if(file){
+                const reader = new FileReader();
+                reader.onload = function(e){
+                    editor.setValue(e.target.result);
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        runButton.addEventListener("click", async function(){
+            outputArea.innerText = "正在运行...";
+            statsLine.innerText = "";
+            runButton.disabled = true;
+
+            const language = languageSelect.value;
+            const code = editor.getValue();
+            const stdin = stdinArea.value;
+
+            try{
+                const response = await fetch("{{ url_for('run_code') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ language, code, stdin })
+                });
+
+                const result = await response.json();
+                
+                if(response.ok){
+                    outputArea.innerText = result.output;
+                    const time = result.cpuTime || "N/A";
+                    const mem = result.memory || "N/A";
+                    statsLine.innerText = `执行时间: ${time}s | 内存占用: ${mem} KB`;
+                } 
+                else{
+                    outputArea.innerText = `执行错误: ${result.error}`;
+                }
+            } 
+            catch (error){
+                outputArea.innerText = `请求失败: ${error}`;
+            } 
+            finally{
+                runButton.disabled = false;
+            }
+        });
+    });
+    </script>
+{% endblock %}

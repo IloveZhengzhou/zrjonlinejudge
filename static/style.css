@@ -1,0 +1,458 @@
+body{
+    font-family: sans-serif;
+    margin: auto;
+    line-height: 1.6;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+nav{display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid #eee; padding-bottom: 1rem; }
+nav a{text-decoration: none; color: #007bff; }
+nav h1{margin: 0; }
+nav h1 a{color: #333; }
+article{margin-bottom: 2rem; }
+.date{color: #888; font-size: 0.9em; }
+.form-group{margin-bottom: 1rem; }
+.highlight pre{background-color: #f8f8f8; padding: 1em; border: 1px solid #ddd; border-radius: 5px; overflow-x: auto; }
+code{font-family: "Courier New", monospace; }
+
+.delete-section{
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.delete-button{
+    background-color: #dc3545; /* 红色背景 */
+    color: white; /* 白色文字 */
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.delete-button:hover{
+    background-color: #c82333; /* 鼠标悬浮时深一点的红色 */
+}
+
+.code-runner{
+    margin-top: -10px; /* 紧贴在代码块下方 */
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-top: none;
+    padding: 10px;
+    background-color: #fdfdfd;
+    border-radius: 0 0 5px 5px;
+}
+
+.code-runner textarea{
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    font-family: "Courier New", monospace;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+.code-runner button{
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+}
+
+.code-runner button:hover{
+    background-color: #218838;
+}
+
+.code-runner button:disabled{
+    background-color: #aaa;
+    cursor: not-allowed;
+}
+
+.code-runner .output{
+    background-color: #333; /* 深色背景 */
+    color: #fff; /* 亮色文字 */
+    padding: 10px;
+    border-radius: 5px;
+    min-height: 40px;
+    white-space: pre-wrap; /* 自动换行 */
+    word-break: break-all;
+    font-family: "Courier New", monospace;
+    font-size: 0.9em;
+}
+
+.run-stats{
+    font-size: 0.85em;
+    color: #555;
+    margin-bottom: 8px; 
+    font-family: "Courier New", monospace; 
+    text-align: right;
+    height: 1.2em; 
+}
+
+.admin-section{
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #eee;
+}
+
+.admin-list{
+    list-style: none;
+    padding: 0;
+}
+
+.admin-list li{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.admin-list li:last-child{
+    border-bottom: none;
+}
+
+.admin-actions button{
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+    margin-left: 5px;
+}
+
+.btn-approve{
+    background-color: #28a745;
+}
+.btn-approve:hover{
+    background-color: #218838;
+}
+
+.btn-reject{
+    background-color: #ffc107;
+    color: #212529;
+}
+.btn-reject:hover{
+    background-color: #e0a800;
+}
+
+.request-delete-button{
+    background-color: #ffc107;
+    color: #212529;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.request-delete-button:hover{
+    background-color: #e0a800;
+}
+
+#post-form > .form-group{
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+/* 编辑器和预览的父容器，使用 flex 布局 */
+.editor-container{
+    display: flex;
+    gap: 15px; 
+    width: 100%;
+}
+
+/* CodeMirror 编辑器的容器 */
+#editor-wrapper{
+    height: 60vh;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    width: 50%; 
+    transition: width 0.3s ease-in-out; 
+}
+
+/* 实时预览的容器 */
+#preview-wrapper{
+    width: 50%; 
+    height: 60vh;
+    min-height: 500px;
+    display: flex; 
+    flex-direction: column;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: white;
+}
+
+#preview-wrapper h3{
+    margin: 0;
+    padding: 10px 15px;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #ddd;
+    font-size: 1em;
+    color: #333;
+}
+
+#live-preview{
+    padding: 15px;
+    overflow-y: auto; 
+    flex-grow: 1; 
+}
+
+/* CodeMirror 编辑器本身的样式 */
+.CodeMirror{
+    flex-grow: 1; 
+    height: auto;
+    font-size: 14px;
+    border-radius: 5px;
+}
+
+/* 美化单选按钮 */
+input[type="radio"]{
+    margin-right: 5px;
+}
+input[type="radio"] + label{
+    margin-right: 20px;
+}
+
+/* 提交按钮 */
+.submit-button-group{
+    margin-top: 1rem;
+}
+
+.ide-container{
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ide-controls{
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+
+.control-group{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#language-select{
+    padding: 5px;
+    border-radius: 3px;
+    border: 1px solid #ccc;
+}
+
+#run-button{
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+#run-button:disabled{
+    background-color: #aaa;
+}
+
+.upload-btn{
+    background-color: #007bff;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.ide-editor-wrapper .CodeMirror{
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.ide-io-wrapper{
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+
+.io-box{
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+}
+
+.io-box h4{
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+#stdin-area{
+    width: 100%;
+    box-sizing: border-box;
+    font-family: monospace;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    padding: 5px;
+}
+
+#output-area{
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 120px;
+    background-color: #333;
+    color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: monospace;
+    flex-grow: 1;
+}
+
+#stats-line{
+    font-size: 0.8em;
+    color: #888;
+    margin-top: 5px;
+    text-align: right;
+}
+
+nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+nav > div:first-child{
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+.nav-link-item{
+    color: #007bff;
+    text-decoration: none;
+    font-size: 1.1em;
+}
+
+.custom-context-menu{
+    position: absolute;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    border-radius: 5px;
+    z-index: 1000;
+    padding: 5px 0;
+}
+
+.custom-context-menu ul{
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.custom-context-menu li{
+    padding: 8px 20px;
+    cursor: pointer;
+}
+
+.custom-context-menu li:hover{
+    background-color: #f0f0f0;
+}
+
+.background-preview{
+    max-width: 300px;
+    height: auto;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+.settings-form{
+    margin-top: 1rem;
+}
+
+ul.errors{
+    color: #dc3545;
+    list-style: none;
+    padding-left: 0;
+}
+
+.container{
+    max-width: 1100px; 
+    margin: auto;
+    padding: 20px;
+}
+
+/* 2. 首页目录和文章列表的 Flex 布局 */
+.main-content-wrapper{
+    display: flex;
+    gap: 30px;
+}
+
+/* 3. 左侧目录样式 */
+.sidebar-nav{
+    width: 220px; 
+    flex-shrink: 0; 
+    position: sticky; 
+    top: 20px; 
+    height: calc(100vh - 40px); 
+    overflow-y: auto;
+    padding-right: 20px;
+    border-right: 1px solid #eee;
+}
+
+.sidebar-nav h3{
+    margin-top: 0;
+    color: #333;
+}
+
+.sidebar-nav ul{
+    list-style: none;
+    padding-left: 0;
+}
+
+.sidebar-nav li a{
+    display: block;
+    padding: 8px 10px;
+    color: #007bff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.2s;
+}
+
+.sidebar-nav li a:hover{
+    background-color: #f0f0f0;
+    color: #0056b3;
+}
+
+/* 4. 右侧文章列表样式 */
+.post-list{
+    flex-grow: 1; 
+}
+
+.post-list article{
+    scroll-margin-top: 20px; 
+}
+
+/* 6. 其他页面（非首页）的内容区域也需要一个容器来居中 */
+/* 我们用 .content-area 这个类来标识非首页的主体内容 */
+.content-area{
+    max-width: 800px;
+    margin: auto;
+    background-color: rgba(255, 255, 255, 0.9); 
+    padding: 20px 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}

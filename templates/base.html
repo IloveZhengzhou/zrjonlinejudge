@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>zrj的在线编译器</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script>
+        MathJax = {
+          tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            processEscapes: true,
+            processEnvironments: true
+          },
+          options: {
+            skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+          }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        .alert { padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; opacity: 1; transition: opacity 0.5s; }
+        .alert.fade-out { opacity: 0; }
+        .alert-success { color: #155724; background-color: #d4edda; border-color: #c3e6cb; }
+        .alert-danger { color: #721c24; background-color: #f8d7da; border-color: #f5c6cb; }
+        .alert-info { color: #0c5460; background-color: #d1ecf1; border-color: #bee5eb; }
+    </style>
+</head>
+<body {% if background_image_url %}style="background-image: url('{{ background_image_url }}');"{% endif %}>
+    <nav>
+        <div>
+            <a href="{{ url_for('index') }}"><h1>zrj的在线编译器</h1></a>
+            <a href="{{ url_for('ide') }}" class="nav-link-item">在线编译</a>
+        </div>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}">管理面板</a>
+                    <a href="{{ url_for('settings') }}">网站设置</a> 
+                {% endif %}
+                <a href="{{ url_for('create_post') }}">写新文章</a>
+                <a href="{{ url_for('logout') }}">退出</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">登录</a>
+                <a href="{{ url_for('register') }}">注册</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container">
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function(){
+            const alerts = document.querySelectorAll(".alert");
+            alerts.forEach(function(alert){
+                setTimeout(function(){
+                    alert.classList.add('fade-out');
+                    alert.addEventListener('transitionend', function(){
+                        alert.remove();
+                    });
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

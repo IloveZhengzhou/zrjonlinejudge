@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="content-area"> 
+        <h2>网站设置</h2>
+
+        <div class="settings-section">
+            <h3>更换背景图片</h3>
+            <p>当前背景: <strong>{{ current_background or "默认背景" }}</strong></p>
+            
+            {% if current_background %}
+            <p>预览:</p>
+            <img src="{{ url_for('static', filename='backgrounds/' + current_background) }}" alt="当前背景预览" class="background-preview">
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" class="settings-form">
+                {{ form.csrf_token }}
+                <div class="form-group">
+                    {{ form.background_image.label }}<br>
+                    {{ form.background_image() }}
+                    {% if form.background_image.errors %}
+                        <ul class="errors">
+                        {% for error in form.background_image.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.submit() }}
+                    {% if current_background %}
+                    <a href="{{ url_for('remove_background') }}" class="delete-button" style="margin-left: 10px;">移除背景</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
